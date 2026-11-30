@@ -1523,10 +1523,10 @@ export default {
           await logSecurity(env, ip, "owner_recovery_failed", "Invalid Owner recovery request", now);
           return json({ success: false, message: "Enter the registered Owner email, recovery key, and a new password of at least 12 characters." }, 400);
         }
-        if (!env.OWNER_RECOVERY_KEY) {
+        if (!env.OWNER_SETUP_KEY) {
           return json({ success: false, message: "Owner recovery is not configured yet. Please contact the My ARTfive! administrator." }, 503);
         }
-        if (!safeEqual(recoveryKey, String(env.OWNER_RECOVERY_KEY))) {
+        if (!safeEqual(recoveryKey, String(env.OWNER_SETUP_KEY))) {
           await logSecurity(env, ip, "owner_recovery_failed", "Invalid Owner recovery authorization", now);
           return json({ success: false, message: "Owner recovery could not be verified." }, 401);
         }
