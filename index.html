@@ -2557,6 +2557,10 @@
                 },
 
                 openLoginModal(role = 'customer') { 
+                    this.ownerRecoveryMode = false;
+                    this.ownerRecoveryKey = '';
+                    this.ownerRecoveryPassword = '';
+                    this.ownerRecoveryConfirm = '';
                     this.loginRole = role; 
                     this.loginEmail = '';
                     this.loginPhone = (role === 'customer' || role === 'customer_verify') ? (localStorage.getItem('artfive_remembered_phone') || '') : '';
