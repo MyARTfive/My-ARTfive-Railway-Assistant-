@@ -1609,22 +1609,22 @@
                 <!-- 1. MY DASHBOARD (SINGLE OWNER SETUP & STRICT LOGIN) -->
                 <template x-if="loginRole === 'owner'">
                     <div class="space-y-4">
-                        <div x-show="!hasOwnerAccount()" class="bg-emerald-950/50 border border-emerald-500/30 p-3 rounded-xl text-xs text-emerald-300">
+                        <div x-show="!hasOwnerAccount() && !ownerRecoveryMode" class="bg-emerald-950/50 border border-emerald-500/30 p-3 rounded-xl text-xs text-emerald-300">
                             <i class="fa-solid fa-lock"></i> <strong>One-Time Owner Setup:</strong> Create the first Owner account. The setup key must already be configured securely in the Cloudflare Worker.
                         </div>
-                        <div x-show="!hasOwnerAccount()">
+                        <div x-show="!hasOwnerAccount() && !ownerRecoveryMode">
                             <label class="block text-xs font-bold text-slate-300 mb-1">Owner Full Name</label>
                             <input type="text" x-model="loginOwnerName" class="w-full bg-slate-700 border border-slate-600 rounded-lg p-2.5 text-sm text-white" placeholder="Enter owner full name">
                         </div>
-                        <div x-show="!hasOwnerAccount()">
+                        <div x-show="!hasOwnerAccount() && !ownerRecoveryMode">
                             <label class="block text-xs font-bold text-slate-300 mb-1">One-Time Cloudflare Setup Key</label>
                             <input type="password" x-model="ownerSetupKey" class="w-full bg-slate-700 border border-slate-600 rounded-lg p-2.5 text-sm text-white" placeholder="Enter setup key">
                         </div>
-                        <div>
+                        <div x-show="!ownerRecoveryMode">
                             <label class="block text-xs font-bold text-slate-300 mb-1">Owner Email</label>
                             <input type="email" x-model="loginEmail" class="w-full bg-slate-700 border border-slate-600 rounded-lg p-2.5 text-sm text-white" placeholder="owner@artfive.com">
                         </div>
-                        <div class="relative">
+                        <div class="relative" x-show="!ownerRecoveryMode">
                             <label class="block text-xs font-bold text-slate-300 mb-1" x-text="hasOwnerAccount() ? 'Password' : 'Create Permanent Owner Password'"></label>
                             <div class="relative">
                                 <input :type="showLoginPwd ? 'text' : 'password'" x-model="loginPassword" @keyup.enter="performLogin()" class="w-full bg-slate-700 border border-slate-600 rounded-lg p-2.5 pr-10 text-sm text-white" placeholder="Password">
@@ -1633,8 +1633,29 @@
                                 </button>
                             </div>
                         </div>
-                        <div x-show="hasOwnerAccount()" class="flex justify-between items-center text-xs">
-                            <a href="#" @click.prevent="forgotPassword('My Dashboard')" class="text-emerald-400 hover:underline">Forgot password?</a>
+                        <div x-show="hasOwnerAccount() && !ownerRecoveryMode" class="flex justify-between items-center text-xs">
+                            <a href="#" @click.prevent="ownerRecoveryMode = true; ownerRecoveryKey = ''; ownerRecoveryPassword = ''; ownerRecoveryConfirm = ''" class="text-emerald-400 hover:underline">Forgot password?</a>
+                        </div>
+                        <div x-show="ownerRecoveryMode" class="space-y-3 rounded-xl border border-amber-500/30 bg-amber-950/20 p-3">
+                            <p class="text-xs text-amber-200">Recover the existing Owner account using your registered Owner email and the existing private Cloudflare Owner Setup Key. Then choose and confirm a new password.</p>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-300 mb-1">Registered Owner Email</label>
+                                <input type="email" x-model="loginEmail" autocomplete="username" class="w-full bg-slate-700 border border-slate-600 rounded-lg p-2.5 text-sm text-white" placeholder="Your registered Owner email">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-300 mb-1">Existing Owner Setup Key</label>
+                                <input type="password" x-model="ownerRecoveryKey" autocomplete="off" class="w-full bg-slate-700 border border-slate-600 rounded-lg p-2.5 text-sm text-white" placeholder="Enter your existing Owner Setup Key">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-300 mb-1">New Password (minimum 12 characters)</label>
+                                <input type="password" x-model="ownerRecoveryPassword" autocomplete="new-password" class="w-full bg-slate-700 border border-slate-600 rounded-lg p-2.5 text-sm text-white" placeholder="Create a new Owner password">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-300 mb-1">Confirm New Password</label>
+                                <input type="password" x-model="ownerRecoveryConfirm" @keyup.enter="recoverOwnerPassword()" autocomplete="new-password" class="w-full bg-slate-700 border border-slate-600 rounded-lg p-2.5 text-sm text-white" placeholder="Enter the new password again">
+                            </div>
+                            <button type="button" @click="recoverOwnerPassword()" class="w-full bg-amber-600 hover:bg-amber-500 text-white font-bold py-2.5 rounded-lg text-sm">Recover Existing Owner Password</button>
+                            <button type="button" @click="ownerRecoveryMode = false; ownerRecoveryKey = ''; ownerRecoveryPassword = ''; ownerRecoveryConfirm = ''" class="w-full text-slate-300 text-xs py-2">Back to Owner Sign In</button>
                         </div>
                     </div>
                 </template>
@@ -1721,7 +1742,7 @@
                     </div>
                 </template>
 
-                <button @click="performLogin()" class="w-full bg-railway-600 hover:bg-railway-500 text-white font-bold py-3 rounded-xl text-sm transition" x-text="getLoginButtonText()"></button>
+                <button x-show="!ownerRecoveryMode || loginRole !== 'owner'" @click="performLogin()" class="w-full bg-railway-600 hover:bg-railway-500 text-white font-bold py-3 rounded-xl text-sm transition" x-text="getLoginButtonText()"></button>
             </div>
         </div>
 
@@ -1910,6 +1931,10 @@
                 loginOwnerName: '',
                 ownerSetupKey: '',
                 ownerExists: null,
+                ownerRecoveryMode: false,
+                ownerRecoveryKey: '',
+                ownerRecoveryPassword: '',
+                ownerRecoveryConfirm: '',
                 loginPhone: '',
                 loginPassword: '',
                 loginCustomerName: '',
@@ -2488,10 +2513,54 @@
                 },
 
                 forgotPassword(portalType) {
-                    alert('My ARTfive! Passwords are no longer stored on this device. Secure account recovery must be completed through the server by the Owner. Please contact My ARTfive! support for a reset.');
+                    if (portalType === 'My Dashboard') {
+                        this.ownerRecoveryMode = true;
+                        this.ownerRecoveryKey = '';
+                        this.ownerRecoveryPassword = '';
+                        this.ownerRecoveryConfirm = '';
+                        return;
+                    }
+                    alert('My ARTfive! Password recovery for this account must be completed by the account administrator.');
+                },
+
+                async recoverOwnerPassword() {
+                    const identifier = String(this.loginEmail || '').trim();
+                    const recoveryKey = String(this.ownerRecoveryKey || '');
+                    const newPassword = String(this.ownerRecoveryPassword || '');
+                    const confirmation = String(this.ownerRecoveryConfirm || '');
+                    if (!identifier || !recoveryKey || !newPassword || !confirmation) {
+                        alert('My ARTfive! Enter all Owner recovery details.');
+                        return;
+                    }
+                    if (newPassword.length < 12 || newPassword.length > 256) {
+                        alert('My ARTfive! Your new Owner password must be at least 12 characters.');
+                        return;
+                    }
+                    if (newPassword !== confirmation) {
+                        alert('My ARTfive! The new passwords do not match.');
+                        return;
+                    }
+                    try {
+                        const result = await this.apiRequest('/api/owner/recover', {
+                            method: 'POST',
+                            body: { identifier, recoveryKey, newPassword }
+                        });
+                        this.ownerRecoveryKey = '';
+                        this.ownerRecoveryPassword = '';
+                        this.ownerRecoveryConfirm = '';
+                        this.ownerRecoveryMode = false;
+                        this.loginPassword = '';
+                        alert(result.message || 'My ARTfive! Owner password updated. Please sign in.');
+                    } catch (error) {
+                        alert(error.message || 'My ARTfive! Owner recovery could not be completed.');
+                    }
                 },
 
                 openLoginModal(role = 'customer') { 
+                    this.ownerRecoveryMode = false;
+                    this.ownerRecoveryKey = '';
+                    this.ownerRecoveryPassword = '';
+                    this.ownerRecoveryConfirm = '';
                     this.loginRole = role; 
                     this.loginEmail = '';
                     this.loginPhone = (role === 'customer' || role === 'customer_verify') ? (localStorage.getItem('artfive_remembered_phone') || '') : '';
