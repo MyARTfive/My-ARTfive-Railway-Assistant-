@@ -1634,10 +1634,10 @@
                             </div>
                         </div>
                         <div x-show="hasOwnerAccount() && !ownerRecoveryMode" class="flex justify-between items-center text-xs">
-                            <a href="#" @click.prevent="forgotPassword('My Dashboard')" class="text-emerald-400 hover:underline">Forgot password?</a>
+                            <a href="#" @click.prevent="ownerRecoveryMode = true; ownerRecoveryKey = ''; ownerRecoveryPassword = ''; ownerRecoveryConfirm = ''" class="text-emerald-400 hover:underline">Forgot password?</a>
                         </div>
                         <div x-show="ownerRecoveryMode" class="space-y-3 rounded-xl border border-amber-500/30 bg-amber-950/20 p-3">
-                            <p class="text-xs text-amber-200">Secure recovery for the existing Owner account only. Your recovery key must be configured privately in Cloudflare by the administrator.</p>
+                            <p class="text-xs text-amber-200">Owner self-service recovery: enter your registered Owner email and your private Owner Recovery Key below. Then choose and confirm a new password.</p>
                             <div>
                                 <label class="block text-xs font-bold text-slate-300 mb-1">Registered Owner Email</label>
                                 <input type="email" x-model="loginEmail" autocomplete="username" class="w-full bg-slate-700 border border-slate-600 rounded-lg p-2.5 text-sm text-white" placeholder="Your registered Owner email">
