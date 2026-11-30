@@ -1637,14 +1637,14 @@
                             <a href="#" @click.prevent="ownerRecoveryMode = true; ownerRecoveryKey = ''; ownerRecoveryPassword = ''; ownerRecoveryConfirm = ''" class="text-emerald-400 hover:underline">Forgot password?</a>
                         </div>
                         <div x-show="ownerRecoveryMode" class="space-y-3 rounded-xl border border-amber-500/30 bg-amber-950/20 p-3">
-                            <p class="text-xs text-amber-200">Owner self-service recovery: enter your registered Owner email and your private Owner Recovery Key below. Then choose and confirm a new password.</p>
+                            <p class="text-xs text-amber-200">Recover the existing Owner account using your registered Owner email and the existing private Cloudflare Owner Setup Key. Then choose and confirm a new password.</p>
                             <div>
                                 <label class="block text-xs font-bold text-slate-300 mb-1">Registered Owner Email</label>
                                 <input type="email" x-model="loginEmail" autocomplete="username" class="w-full bg-slate-700 border border-slate-600 rounded-lg p-2.5 text-sm text-white" placeholder="Your registered Owner email">
                             </div>
                             <div>
-                                <label class="block text-xs font-bold text-slate-300 mb-1">Owner Recovery Key</label>
-                                <input type="password" x-model="ownerRecoveryKey" autocomplete="off" class="w-full bg-slate-700 border border-slate-600 rounded-lg p-2.5 text-sm text-white" placeholder="Enter Cloudflare recovery key">
+                                <label class="block text-xs font-bold text-slate-300 mb-1">Existing Owner Setup Key</label>
+                                <input type="password" x-model="ownerRecoveryKey" autocomplete="off" class="w-full bg-slate-700 border border-slate-600 rounded-lg p-2.5 text-sm text-white" placeholder="Enter your existing Owner Setup Key">
                             </div>
                             <div>
                                 <label class="block text-xs font-bold text-slate-300 mb-1">New Password (minimum 12 characters)</label>
