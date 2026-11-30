@@ -2446,13 +2446,13 @@
                             </div>
                         </div>
                         <div x-show="hasOwnerAccount() && !ownerRecoveryMode" class="flex justify-between items-center text-xs">
-                            <a href="#" @click.prevent="ownerRecoveryMode = true; ownerRecoveryKey = ''; ownerRecoveryPassword = ''; ownerRecoveryConfirm = ''" class="text-emerald-400 hover:underline">Forgot password?</a>
+                            <a href="#" @click.prevent="ownerRecoveryMode = true; ownerRecoveryEmail = ''; ownerRecoveryKey = ''; ownerRecoveryPassword = ''; ownerRecoveryConfirm = ''" class="text-emerald-400 hover:underline">Forgot password?</a>
                         </div>
                         <div x-show="ownerRecoveryMode" class="space-y-3 rounded-xl border border-amber-500/30 bg-amber-950/20 p-3">
                             <p class="text-xs text-amber-200">Recover the existing Owner account using your registered Owner email and the existing private Cloudflare Owner Setup Key. Then choose and confirm a new password.</p>
                             <div>
                                 <label class="block text-xs font-bold text-slate-300 mb-1">Registered Owner Email</label>
-                                <input type="email" x-model="loginEmail" autocomplete="username" class="w-full bg-slate-700 border border-slate-600 rounded-lg p-2.5 text-sm text-white" placeholder="Your registered Owner email">
+                                <input type="email" x-model="ownerRecoveryEmail" autocomplete="off" class="w-full bg-slate-700 border border-slate-600 rounded-lg p-2.5 text-sm text-white" placeholder="Enter your registered Owner email">
                             </div>
                             <div>
                                 <label class="block text-xs font-bold text-slate-300 mb-1">Existing Owner Setup Key</label>
@@ -2467,7 +2467,7 @@
                                 <input type="password" x-model="ownerRecoveryConfirm" @keyup.enter="recoverOwnerPassword()" autocomplete="new-password" class="w-full bg-slate-700 border border-slate-600 rounded-lg p-2.5 text-sm text-white" placeholder="Enter the new password again">
                             </div>
                             <button type="button" @click="recoverOwnerPassword()" class="w-full bg-amber-600 hover:bg-amber-500 text-white font-bold py-2.5 rounded-lg text-sm">Recover Existing Owner Password</button>
-                            <button type="button" @click="ownerRecoveryMode = false; ownerRecoveryKey = ''; ownerRecoveryPassword = ''; ownerRecoveryConfirm = ''" class="w-full text-slate-300 text-xs py-2">Back to Owner Sign In</button>
+                            <button type="button" @click="ownerRecoveryMode = false; ownerRecoveryEmail = ''; ownerRecoveryKey = ''; ownerRecoveryPassword = ''; ownerRecoveryConfirm = ''" class="w-full text-slate-300 text-xs py-2">Back to Owner Sign In</button>
                         </div>
                     </div>
                 </template>
@@ -3008,6 +3008,7 @@
                 ownerSetupKey: '',
                 ownerExists: null,
                 ownerRecoveryMode: false,
+                ownerRecoveryEmail: '',
                 ownerRecoveryKey: '',
                 ownerRecoveryPassword: '',
                 ownerRecoveryConfirm: '',
@@ -4812,6 +4813,7 @@
                 forgotPassword(portalType) {
                     if (portalType === 'My Dashboard') {
                         this.ownerRecoveryMode = true;
+                        this.ownerRecoveryEmail = '';
                         this.ownerRecoveryKey = '';
                         this.ownerRecoveryPassword = '';
                         this.ownerRecoveryConfirm = '';
@@ -4821,7 +4823,7 @@
                 },
 
                 async recoverOwnerPassword() {
-                    const identifier = String(this.loginEmail || '').trim();
+                    const identifier = String(this.ownerRecoveryEmail || '').trim();
                     const recoveryKey = String(this.ownerRecoveryKey || '');
                     const newPassword = String(this.ownerRecoveryPassword || '');
                     const confirmation = String(this.ownerRecoveryConfirm || '');
@@ -4842,6 +4844,7 @@
                             method: 'POST',
                             body: { identifier, recoveryKey, newPassword }
                         });
+                        this.ownerRecoveryEmail = '';
                         this.ownerRecoveryKey = '';
                         this.ownerRecoveryPassword = '';
                         this.ownerRecoveryConfirm = '';
@@ -4855,6 +4858,7 @@
 
                 openLoginModal(role = 'customer') { 
                     this.ownerRecoveryMode = false;
+                    this.ownerRecoveryEmail = '';
                     this.ownerRecoveryKey = '';
                     this.ownerRecoveryPassword = '';
                     this.ownerRecoveryConfirm = '';
