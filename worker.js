@@ -1511,6 +1511,45 @@ export default {
         return json({ success: true, message: decision === "approve" ? "My ARTfive! Staff account approved successfully. A notification is waiting in the Staff Dashboard." : "My ARTfive! Staff signup request rejected. The applicant can check the decision using their signup reference." });
       }
 
+      if (path === "/api/owner/recover" && method === "POST") {
+        if (await loginRateLimited(env, ip, "owner_recovery_failed", now)) {
+          return json({ success: false, message: "Too many recovery attempts. Please wait 15 minutes and try again." }, 429);
+        }
+        const body = await readJson(request);
+        const identifier = String(body.identifier || "").trim();
+        const recoveryKey = String(body.recoveryKey || "");
+        const newPassword = String(body.newPassword || "");
+        if (!identifier || identifier.length > 254 || !recoveryKey || recoveryKey.length > 512 || newPassword.length < 12 || newPassword.length > 256) {
+          await logSecurity(env, ip, "owner_recovery_failed", "Invalid Owner recovery request", now);
+          return json({ success: false, message: "Enter the registered Owner email, recovery key, and a new password of at least 12 characters." }, 400);
+        }
+        if (!env.OWNER_RECOVERY_KEY) {
+          return json({ success: false, message: "Owner recovery is not configured yet. Please contact the My ARTfive! administrator." }, 503);
+        }
+        if (!safeEqual(recoveryKey, String(env.OWNER_RECOVERY_KEY))) {
+          await logSecurity(env, ip, "owner_recovery_failed", "Invalid Owner recovery authorization", now);
+          return json({ success: false, message: "Owner recovery could not be verified." }, 401);
+        }
+        const owners = await env.DB.prepare(
+          "SELECT id FROM users WHERE role = 'owner' AND lower(email) = lower(?) AND active = 1 LIMIT 2"
+        ).bind(identifier).all();
+        const matches = owners.results || [];
+        if (matches.length !== 1) {
+          await logSecurity(env, ip, "owner_recovery_failed", "Owner account lookup did not match exactly one active Owner", now);
+          return json({ success: false, message: "Owner recovery could not be verified." }, 401);
+        }
+        const passwordHash = await hashPassword(newPassword);
+        const results = await env.DB.batch([
+          env.DB.prepare("UPDATE users SET password_hash = ? WHERE id = ? AND role = 'owner' AND active = 1").bind(passwordHash, matches[0].id),
+          env.DB.prepare("DELETE FROM sessions WHERE user_id = ?").bind(matches[0].id)
+        ]);
+        if (!Number(results[0]?.meta?.changes || 0)) {
+          return json({ success: false, message: "The Owner account was not changed. Please try again." }, 409);
+        }
+        await logSecurity(env, ip, "owner_recovery_success", "Existing Owner password recovered; existing sessions revoked", now);
+        return json({ success: true, message: "My ARTfive! Owner password updated. Please sign in using your new password." });
+      }
+
       if (path === "/api/owner/login" && method === "POST") {
         if (await loginRateLimited(env, ip, "staff_owner_login_failed", now)) return json({ success: false, message: "Too many sign-in attempts. Please wait 15 minutes and try again." }, 429);
         const body = await readJson(request);
