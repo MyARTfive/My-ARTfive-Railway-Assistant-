@@ -2463,15 +2463,14 @@
 
                 async shareApp() {
                     const appTitle = 'My ARTfive! (Railway Assistant!)';
-                    const appUrl = window.location.origin + '/';
-                    const shareText = appTitle + '\\nInstall App';
+                    const installUrl = 'https://my-artfive-railway-assistant.myartfive.workers.dev/install.html';
+                    const shareText = appTitle + '\\n' + installUrl;
 
                     if (navigator.share) {
                         try {
                             await navigator.share({
                                 title: appTitle,
-                                text: shareText,
-                                url: appUrl
+                                text: shareText
                             });
                         } catch (error) {
                             if (error && error.name !== 'AbortError') {
@@ -2482,10 +2481,10 @@
                     }
 
                     try {
-                        await navigator.clipboard.writeText(shareText + '\\n' + appUrl);
-                        alert('My ARTfive! Install App link copied. You can now share it through WhatsApp, Instagram, or another app.');
+                        await navigator.clipboard.writeText(shareText);
+                        alert('My ARTfive! install link copied. You can now share it through WhatsApp, Instagram, or another app.');
                     } catch (error) {
-                        window.prompt('Copy this My ARTfive! Install App link:', shareText + '\\n' + appUrl);
+                        window.prompt('Copy this My ARTfive! Install App link:', shareText);
                     }
                 },
 
