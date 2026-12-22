@@ -2560,7 +2560,7 @@
                         this.passwordChangePhone = String(this.loginPhone || '').trim();
                         this.passwordChangeNewPassword = '';
                         this.passwordChangeConfirm = '';
-                        this.passwordChangeToken = localStorage.getItem('artfive_password_change_token') || '';
+                        this.passwordChangeToken = localStorage.getItem('artfive_password_change_token_' + this.passwordChangeRole + '_' + this.passwordChangePhone) || '';
                         this.passwordChangeStatus = '';
                         return;
                     }
@@ -2591,7 +2591,7 @@
                         this.passwordChangeToken = result.token || '';
                         this.passwordChangeStatus = 'pending';
                         if (this.passwordChangeToken) {
-                            localStorage.setItem('artfive_password_change_token', this.passwordChangeToken);
+                            localStorage.setItem('artfive_password_change_token_' + this.passwordChangeRole + '_' + phone, this.passwordChangeToken);
                         }
                         this.passwordChangeNewPassword = '';
                         this.passwordChangeConfirm = '';
@@ -2601,7 +2601,7 @@
                 },
 
                 async checkPasswordChangeStatus() {
-                    const token = String(this.passwordChangeToken || localStorage.getItem('artfive_password_change_token') || '');
+                    const token = String(this.passwordChangeToken || localStorage.getItem('artfive_password_change_token_' + this.passwordChangeRole + '_' + String(this.passwordChangePhone || '').trim()) || '');
                     if (!token) {
                         alert('Submit your new password request first.');
                         return;
@@ -2610,7 +2610,7 @@
                         const result = await this.apiRequest('/api/password-change/status?token=' + encodeURIComponent(token));
                         this.passwordChangeStatus = result.status || 'pending';
                         if (this.passwordChangeStatus === 'approved' || this.passwordChangeStatus === 'rejected') {
-                            localStorage.removeItem('artfive_password_change_token');
+                            localStorage.removeItem('artfive_password_change_token_' + this.passwordChangeRole + '_' + String(this.passwordChangePhone || '').trim());
                             this.passwordChangeToken = '';
                         }
                     } catch (error) {
