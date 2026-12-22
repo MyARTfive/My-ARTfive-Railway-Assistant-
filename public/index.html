@@ -4819,6 +4819,17 @@
                         this.ownerRecoveryConfirm = '';
                         return;
                     }
+                    if (portalType === 'Customer' || portalType === 'Staff') {
+                        this.passwordRecoveryRole = portalType.toLowerCase();
+                        this.passwordRecoveryPhone = String(this.loginPhone || '').trim();
+                        this.passwordRecoveryNewPassword = '';
+                        this.passwordRecoveryConfirmPassword = '';
+                        this.passwordRecoveryToken = '';
+                        this.passwordRecoveryStatus = '';
+                        this.passwordRecoveryBusy = false;
+                        this.passwordRecoveryOpen = true;
+                        return;
+                    }
                     alert('My ARTfive! Password recovery for this account must be completed by the account administrator.');
                 },
 
@@ -4895,9 +4906,6 @@
                             }
                         });
                         this.passwordRecoveryToken = result.token || '';
-                        if (this.passwordRecoveryToken) {
-                            localStorage.setItem('artfive_password_change_token_' + this.passwordRecoveryRole, this.passwordRecoveryToken);
-                        }
                         this.passwordRecoveryNewPassword = '';
                         this.passwordRecoveryConfirmPassword = '';
                         this.passwordRecoveryStatus = 'pending';
@@ -4917,7 +4925,8 @@
                         if (this.passwordRecoveryStatus === 'approved') {
                             this.showAppNotice('My ARTfive! Your new password is approved. You can now sign in with it.');
                         } else if (this.passwordRecoveryStatus === 'rejected') {
-                            this.passwordRecoveryOpen = true;
+                            // Keep the recovery form open; it displays only the required red "Error!" message.
+                            this.passwordRecoveryToken = '';
                         } else {
                             this.showAppNotice('My ARTfive! Your password change request is still waiting for Owner approval.');
                         }

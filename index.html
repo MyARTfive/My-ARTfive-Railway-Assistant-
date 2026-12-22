@@ -316,7 +316,12 @@
                             <h3 class="font-bold text-white text-base mb-1" x-text="cms.ownerOpt9Name"></h3>
                             <p class="text-xs text-slate-400" x-text="cms.ownerOpt9Desc"></p>
                         </div>
-                        <div @click="ownerSelectOption(11)" class="bg-slate-800 hover:bg-slate-750 border border-slate-700 hover:border-emerald-500/50 p-5 rounded-xl cursor-pointer transition shadow group">
+                        <div @click="ownerSelectOption(10)" class="bg-slate-800 hover:bg-slate-750 border border-slate-700 hover:border-amber-500/50 p-5 rounded-xl cursor-pointer transition shadow group">
+                            <div class="flex items-center justify-between mb-3"><span class="text-xs font-bold text-amber-400 bg-amber-500/10 px-2.5 py-1 rounded-lg">OPTION 10</span><i class="fa-solid fa-shield-halved text-amber-400 text-xl"></i></div>
+                            <h3 class="font-bold text-white text-base mb-1">Control</h3>
+                            <p class="text-xs text-slate-400">Review and approve or reject Customer / Staff password change requests.</p>
+                        </div>
+                        <div @click="ownerSelectOption(11)" class="bg-slate-800 hover:border-emerald-500/50 border border-slate-700 p-5 rounded-xl cursor-pointer transition shadow group">
                             <div class="flex items-center justify-between mb-3"><span class="text-xs font-bold text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-lg">OPTION 11</span><i class="fa-solid fa-code text-emerald-400 text-xl"></i></div>
                             <h3 class="font-bold text-white text-base mb-1" x-text="cms.ownerOpt11Name"></h3>
                             <p class="text-xs text-slate-400" x-text="cms.ownerOpt11Desc"></p>
@@ -1136,6 +1141,72 @@
                     </div>
                 </div>
 
+                <!-- Owner Option 10: Control - Customer / Staff Password Change Requests -->
+                <div x-show="activeMenuOption === 10" class="space-y-6">
+                    <div class="flex justify-between items-center bg-slate-800 p-4 rounded-xl border border-slate-700 gap-3">
+                        <div>
+                            <h3 class="text-lg font-bold text-white">Control</h3>
+                            <p class="text-xs text-amber-300">Customer / Staff Password Change Requests</p>
+                        </div>
+                        <button @click="activeMenuOption = null; controlAuthenticated = false; controlManagerPassword = ''" class="bg-slate-700 text-white text-xs px-3.5 py-2 rounded-lg">Back</button>
+                    </div>
+
+                    <template x-if="!controlAuthenticated">
+                        <div class="bg-slate-800 p-6 sm:p-8 rounded-2xl border border-slate-700 max-w-md mx-auto space-y-5 shadow-2xl">
+                            <div class="text-center space-y-2">
+                                <div class="bg-amber-500/10 text-amber-300 w-12 h-12 rounded-full flex items-center justify-center mx-auto text-xl border border-amber-500/30">
+                                    <i class="fa-solid fa-shield-halved"></i>
+                                </div>
+                                <h4 class="font-bold text-white text-lg" x-text="controlManagerConfigured ? 'Control Security Verification' : 'Set Up Control Security'"></h4>
+                                <p class="text-xs text-slate-400" x-text="controlManagerConfigured ? 'Verify your Manager phone number and password to review requests.' : 'Create your Manager phone number and password. Use at least 12 characters.'"></p>
+                            </div>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-300 mb-1">Manager phone number</label>
+                                    <input type="text" x-model="controlManagerPhone" class="w-full bg-slate-900 border border-slate-600 rounded-lg p-2.5 text-sm text-white" placeholder="Enter Manager phone number">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-300 mb-1">Manager password</label>
+                                    <input type="password" x-model="controlManagerPassword" @keyup.enter="verifyControlManager()" class="w-full bg-slate-900 border border-slate-600 rounded-lg p-2.5 text-sm text-white" placeholder="Enter Manager password">
+                                </div>
+                                <p x-show="controlError" x-text="controlError" class="text-sm text-red-400"></p>
+                                <button @click="verifyControlManager()" :disabled="controlBusy" class="w-full bg-amber-600 hover:bg-amber-500 disabled:opacity-50 text-white font-bold py-3 rounded-xl text-sm transition shadow" x-text="controlBusy ? 'Verifying...' : (controlManagerConfigured ? 'Verify & Open Control' : 'Create Manager Security & Open Control')"></button>
+                            </div>
+                        </div>
+                    </template>
+
+                    <template x-if="controlAuthenticated">
+                        <div class="bg-slate-800 p-5 sm:p-6 rounded-xl border border-slate-700 space-y-4">
+                            <div class="flex flex-wrap items-center justify-between gap-3">
+                                <div class="text-xs text-emerald-300 flex items-center gap-2"><i class="fa-solid fa-circle-check"></i> Manager verified. Requests are loaded from D1.</div>
+                                <div class="flex gap-2">
+                                    <button @click="loadControlPasswordRequests()" :disabled="controlBusy" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold px-3 py-2 rounded-lg">Refresh</button>
+                                    <button @click="controlAuthenticated = false; controlManagerPassword = ''" class="bg-slate-700 hover:bg-slate-600 text-white text-xs px-3 py-2 rounded-lg">Lock Control</button>
+                                </div>
+                            </div>
+                            <p x-show="controlError" x-text="controlError" class="text-sm text-red-400"></p>
+                            <template x-if="controlPasswordRequests.length === 0 && !controlBusy">
+                                <div class="text-center py-10 text-slate-400 text-sm">No pending Customer / Staff Password Change Requests.</div>
+                            </template>
+                            <template x-for="request in controlPasswordRequests" :key="request.id">
+                                <div class="bg-slate-900 border border-slate-700 rounded-xl p-4 space-y-3">
+                                    <div class="flex flex-wrap justify-between gap-2">
+                                        <div>
+                                            <div class="font-bold text-white" x-text="request.name || 'Registered account'"></div>
+                                            <div class="text-xs text-slate-400 mt-1" x-text="(request.role === 'staff' ? 'Staff' : 'Customer') + ' · ' + request.phone"></div>
+                                        </div>
+                                        <div class="text-xs text-slate-500" x-text="request.createdAt ? new Date(request.createdAt).toLocaleString() : ''"></div>
+                                    </div>
+                                    <div class="flex flex-wrap gap-2">
+                                        <button @click="decideControlPasswordRequest(request.id, 'approve')" :disabled="controlBusy" class="bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-xs font-bold px-4 py-2 rounded-lg">Approve</button>
+                                        <button @click="decideControlPasswordRequest(request.id, 'reject')" :disabled="controlBusy" class="bg-red-600 hover:bg-red-500 disabled:opacity-50 text-white text-xs font-bold px-4 py-2 rounded-lg">Reject</button>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+                    </template>
+                </div>
+
                 <!-- Owner Option 11: Manager (Protected Single-Owner Setup & Verification) -->
                 <div x-show="activeMenuOption === 11" class="space-y-6">
                     <div class="flex justify-between items-center bg-slate-800 p-4 rounded-xl border border-slate-700">
@@ -1606,8 +1677,36 @@
                     </button>
                 </div>
                 
+                <!-- Customer / Staff password change request form -->
+                <div x-show="passwordChangeMode" class="space-y-4">
+                    <div class="rounded-xl border border-emerald-500/30 bg-emerald-950/30 p-4">
+                        <h4 class="font-bold text-emerald-300 text-base">Create New Password</h4>
+                        <p class="text-xs text-slate-300 mt-1">Submit your new password for Owner approval. It becomes active only after approval.</p>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1">Registered phone number</label>
+                        <input type="tel" x-model="passwordChangePhone" class="w-full bg-slate-700 border border-slate-600 rounded-lg p-2.5 text-sm text-white" placeholder="Enter your registered phone number" autocomplete="tel">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1">New password</label>
+                        <input type="password" x-model="passwordChangeNewPassword" class="w-full bg-slate-700 border border-slate-600 rounded-lg p-2.5 text-sm text-white" placeholder="Create a new password" autocomplete="new-password">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1">Confirm new password</label>
+                        <input type="password" x-model="passwordChangeConfirm" @keyup.enter="submitPasswordChangeRequest()" class="w-full bg-slate-700 border border-slate-600 rounded-lg p-2.5 text-sm text-white" placeholder="Re-enter your new password" autocomplete="new-password">
+                    </div>
+                    <div x-show="passwordChangeStatus === 'pending'" class="rounded-lg border border-amber-500/30 bg-amber-950/30 p-3 text-xs text-amber-300">Your request is waiting for Owner approval. Use Check Status to see the decision.</div>
+                    <div x-show="passwordChangeStatus === 'approved'" class="rounded-lg border border-emerald-500/30 bg-emerald-950/30 p-3 text-sm font-bold text-emerald-300">Approved. Your new password is now active. Please sign in.</div>
+                    <div x-show="passwordChangeStatus === 'rejected'" class="rounded-lg border border-red-500/30 bg-red-950/30 p-3 text-sm font-bold text-red-400">Error!</div>
+                    <div class="flex gap-3">
+                        <button x-show="!passwordChangeToken && passwordChangeStatus !== 'rejected' && passwordChangeStatus !== 'approved'" @click="submitPasswordChangeRequest()" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white py-2.5 rounded-xl font-bold text-sm">Submit Request</button>
+                        <button x-show="passwordChangeToken || passwordChangeStatus === 'pending'" @click="checkPasswordChangeStatus()" class="flex-1 bg-sky-600 hover:bg-sky-500 text-white py-2.5 rounded-xl font-bold text-sm">Check Status</button>
+                        <button @click="closePasswordChangeMode()" class="bg-slate-700 hover:bg-slate-600 text-white px-4 py-2.5 rounded-xl font-bold text-sm">Back</button>
+                    </div>
+                </div>
+
                 <!-- 1. MY DASHBOARD (SINGLE OWNER SETUP & STRICT LOGIN) -->
-                <template x-if="loginRole === 'owner'">
+                <template x-if="loginRole === 'owner' && !passwordChangeMode">
                     <div class="space-y-4">
                         <div x-show="!hasOwnerAccount() && !ownerRecoveryMode" class="bg-emerald-950/50 border border-emerald-500/30 p-3 rounded-xl text-xs text-emerald-300">
                             <i class="fa-solid fa-lock"></i> <strong>One-Time Owner Setup:</strong> Create the first Owner account. The setup key must already be configured securely in the Cloudflare Worker.
@@ -1661,7 +1760,7 @@
                 </template>
 
                 <!-- 2. STAFF LOGIN -->
-                <template x-if="loginRole === 'staff'">
+                <template x-if="loginRole === 'staff' && !passwordChangeMode">
                     <div class="space-y-4">
                         <div><label class="block text-xs font-bold text-slate-300 mb-1">Staff Full Name</label><input type="text" x-model="loginStaffName" class="w-full bg-slate-700 border border-slate-600 rounded-lg p-2.5 text-sm text-white" placeholder="Enter staff full name"></div>
                         <div><label class="block text-xs font-bold text-slate-300 mb-1">Phone Number</label><input type="text" x-model="loginPhone" class="w-full bg-slate-700 border border-slate-600 rounded-lg p-2.5 text-sm text-white" placeholder="Enter phone number"></div>
@@ -1702,7 +1801,7 @@
                 </template>
 
                 <!-- 3. CUSTOMER LOGIN -->
-                <template x-if="loginRole === 'customer' || loginRole === 'customer_verify'">
+                <template x-if="(loginRole === 'customer' || loginRole === 'customer_verify') && !passwordChangeMode">
                     <div class="space-y-4">
                         <div><label class="block text-xs font-bold text-slate-300 mb-1">Customer Full Name</label><input type="text" x-model="loginCustomerName" class="w-full bg-slate-700 border border-slate-600 rounded-lg p-2.5 text-sm text-white" placeholder="Enter full name"></div>
                         <div><label class="block text-xs font-bold text-slate-300 mb-1">Phone Number</label><input type="text" x-model="loginPhone" class="w-full bg-slate-700 border border-slate-600 rounded-lg p-2.5 text-sm text-white" placeholder="Enter phone number"></div>
@@ -1742,7 +1841,7 @@
                     </div>
                 </template>
 
-                <button x-show="!ownerRecoveryMode || loginRole !== 'owner'" @click="performLogin()" class="w-full bg-railway-600 hover:bg-railway-500 text-white font-bold py-3 rounded-xl text-sm transition" x-text="getLoginButtonText()"></button>
+                <button x-show="!passwordChangeMode && (!ownerRecoveryMode || loginRole !== 'owner')" class="w-full bg-railway-600 hover:bg-railway-500 text-white font-bold py-3 rounded-xl text-sm transition" x-text="getLoginButtonText()"></button>
             </div>
         </div>
 
@@ -1927,6 +2026,13 @@
                 selectedRequestForm: null,
                 
                 loginRole: 'customer',
+                passwordChangeMode: false,
+                passwordChangeRole: 'customer',
+                passwordChangePhone: '',
+                passwordChangeNewPassword: '',
+                passwordChangeConfirm: '',
+                passwordChangeToken: '',
+                passwordChangeStatus: '',
                 loginEmail: '',
                 loginOwnerName: '',
                 ownerSetupKey: '',
@@ -1947,6 +2053,13 @@
                 option11Authenticated: false,
                 option11Phone: '',
                 option11Password: '',
+                controlAuthenticated: false,
+                controlManagerConfigured: true,
+                controlManagerPhone: '',
+                controlManagerPassword: '',
+                controlPasswordRequests: [],
+                controlBusy: false,
+                controlError: '',
                 appSourceCode: localStorage.getItem('artfive_live_code') || '',
 
                 showFileModal: false,
@@ -2380,6 +2493,14 @@
                             this.uploadForm.customerId = this.customers[0].id;
                         }
                     }
+                    if (optNum === 10) {
+                        this.controlAuthenticated = false;
+                        this.controlManagerPhone = '';
+                        this.controlManagerPassword = '';
+                        this.controlPasswordRequests = [];
+                        this.controlError = '';
+                        this.loadControlManagerStatus();
+                    }
                     if (optNum === 11) {
                         this.option11Phone = '';
                         this.option11Password = '';
@@ -2387,6 +2508,77 @@
                         if (!this.appSourceCode) {
                             this.appSourceCode = localStorage.getItem('artfive_live_code') || document.documentElement.outerHTML;
                         }
+                    }
+                },
+
+                async loadControlManagerStatus() {
+                    this.controlError = '';
+                    try {
+                        const result = await this.apiRequest('/api/owner/manager/status');
+                        this.controlManagerConfigured = !!result.configured;
+                    } catch (error) {
+                        this.controlError = error.message || 'Unable to check Control security.';
+                    }
+                },
+
+                async verifyControlManager() {
+                    if (this.controlBusy) return;
+                    const phone = this.controlManagerPhone.trim();
+                    const password = this.controlManagerPassword;
+                    if (!phone || !password) {
+                        this.controlError = 'Enter the Manager phone number and password.';
+                        return;
+                    }
+                    if (!this.controlManagerConfigured && password.length < 12) {
+                        this.controlError = 'For security, the Manager password must contain at least 12 characters.';
+                        return;
+                    }
+                    this.controlBusy = true;
+                    this.controlError = '';
+                    try {
+                        await this.apiRequest('/api/owner/manager/verify', {
+                            method: 'POST',
+                            body: { phone, password }
+                        });
+                        this.controlManagerPassword = '';
+                        this.controlAuthenticated = true;
+                        await this.loadControlPasswordRequests();
+                    } catch (error) {
+                        this.controlError = error.message || 'Manager verification failed.';
+                    } finally {
+                        this.controlBusy = false;
+                    }
+                },
+
+                async loadControlPasswordRequests() {
+                    this.controlBusy = true;
+                    this.controlError = '';
+                    try {
+                        const result = await this.apiRequest('/api/owner/control/password-requests');
+                        this.controlPasswordRequests = Array.isArray(result.requests) ? result.requests : [];
+                    } catch (error) {
+                        this.controlError = error.message || 'Unable to load password change requests.';
+                    } finally {
+                        this.controlBusy = false;
+                    }
+                },
+
+                async decideControlPasswordRequest(requestId, decision) {
+                    if (this.controlBusy) return;
+                    const verb = decision === 'approve' ? 'approve this password change' : 'reject this password change';
+                    if (!confirm('Are you sure you want to ' + verb + '?')) return;
+                    this.controlBusy = true;
+                    this.controlError = '';
+                    try {
+                        await this.apiRequest('/api/owner/control/password-requests/decision', {
+                            method: 'POST',
+                            body: { requestId, decision }
+                        });
+                        await this.loadControlPasswordRequests();
+                    } catch (error) {
+                        this.controlError = error.message || 'Unable to save the request decision.';
+                    } finally {
+                        this.controlBusy = false;
                     }
                 },
 
@@ -2519,7 +2711,71 @@
                         this.ownerRecoveryConfirm = '';
                         return;
                     }
+                    if (portalType === 'Customer' || portalType === 'Staff') {
+                        this.passwordChangeMode = true;
+                        this.passwordChangeRole = portalType.toLowerCase();
+                        this.passwordChangePhone = String(this.loginPhone || '').trim();
+                        this.passwordChangeNewPassword = '';
+                        this.passwordChangeConfirm = '';
+                        this.passwordChangeToken = '';
+                        this.passwordChangeStatus = '';
+                        return;
+                    }
                     alert('My ARTfive! Password recovery for this account must be completed by the account administrator.');
+                },
+
+                async submitPasswordChangeRequest() {
+                    const phone = String(this.passwordChangePhone || '').trim();
+                    const newPassword = String(this.passwordChangeNewPassword || '');
+                    const confirmation = String(this.passwordChangeConfirm || '');
+                    if (!phone || !newPassword || !confirmation) {
+                        alert('Enter your registered phone number and both password fields.');
+                        return;
+                    }
+                    if (newPassword.length < 8 || newPassword.length > 256) {
+                        alert('Your new password must be at least 8 characters.');
+                        return;
+                    }
+                    if (newPassword !== confirmation) {
+                        alert('The new passwords do not match.');
+                        return;
+                    }
+                    try {
+                        const result = await this.apiRequest('/api/password-change/request', {
+                            method: 'POST',
+                            body: { phone, role: this.passwordChangeRole, newPassword }
+                        });
+                        this.passwordChangeToken = result.token || '';
+                        this.passwordChangeStatus = 'pending';
+                        this.passwordChangeNewPassword = '';
+                        this.passwordChangeConfirm = '';
+                    } catch (error) {
+                        alert(error.message || 'Your password change request could not be submitted.');
+                    }
+                },
+
+                async checkPasswordChangeStatus() {
+                    const token = String(this.passwordChangeToken || '');
+                    if (!token) {
+                        alert('Submit your new password request first.');
+                        return;
+                    }
+                    try {
+                        const result = await this.apiRequest('/api/password-change/status?token=' + encodeURIComponent(token));
+                        this.passwordChangeStatus = result.status || 'pending';
+                        if (this.passwordChangeStatus === 'approved' || this.passwordChangeStatus === 'rejected') {
+                            this.passwordChangeToken = '';
+                        }
+                    } catch (error) {
+                        alert(error.message || 'Unable to check your password change request.');
+                    }
+                },
+
+                closePasswordChangeMode() {
+                    this.passwordChangeMode = false;
+                    this.passwordChangeNewPassword = '';
+                    this.passwordChangeConfirm = '';
+                    this.passwordChangeStatus = '';
                 },
 
                 async recoverOwnerPassword() {
