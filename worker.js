@@ -1238,6 +1238,9 @@ export default {
         const account = await env.DB.prepare(
           "SELECT id FROM users WHERE phone = ? AND role = ? AND active = 1 LIMIT 1"
         ).bind(phone, role).first();
+        if (!account) {
+          return json({ success: false, message: "No active account was found for that registered phone number." }, 404);
+        }
         await env.DB.prepare(`
           CREATE TABLE IF NOT EXISTS password_change_requests (
             id TEXT PRIMARY KEY,
