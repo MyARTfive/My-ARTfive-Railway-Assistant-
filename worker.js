@@ -1317,7 +1317,7 @@ export default {
           )
         `).run();
         const rows = await env.DB.prepare(
-          "SELECT r.id, r.role, r.phone, u.name, r.created_at AS createdAt FROM password_change_requests r JOIN users u ON u.id = r.user_id WHERE r.status = 'pending' ORDER BY r.created_at ASC LIMIT 200"
+          "SELECT r.id, r.user_id AS accountId, r.role, r.phone, u.name, r.created_at AS createdAt FROM password_change_requests r JOIN users u ON u.id = r.user_id WHERE r.status = 'pending' ORDER BY r.created_at ASC LIMIT 200"
         ).all();
         return json({ success: true, requests: rows.results || [] });
       }
