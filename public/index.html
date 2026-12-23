@@ -1704,12 +1704,12 @@
                                     <template x-for="requestItem in option10PasswordRequests" :key="requestItem.id">
                                         <div class="bg-slate-900 border border-slate-700 rounded-lg p-3 space-y-2">
                                             <div class="flex flex-wrap justify-between gap-2">
-                                                <div><p class="font-bold text-white" x-text="requestItem.name || 'Account'"></p><p class="text-xs text-slate-300" x-text="requestItem.role === 'staff' ? 'Staff account' : 'Customer account'"></p><p class="text-xs text-slate-400" x-text="'Phone: ' + requestItem.phone"></p><p class="text-xs text-slate-500" x-text="'Requested: ' + new Date(requestItem.createdAt).toLocaleString()"></p></div>
+                                                <div><p class="font-bold text-white" x-text="requestItem.name || 'Account'"></p><p class="text-xs text-slate-300" x-text="requestItem.role === 'staff' ? 'Staff account' : 'Customer account'"></p><p class="text-xs text-slate-400" x-text="'Account ID: ' + requestItem.accountId"></p><p class="text-xs text-slate-400" x-text="'Phone: ' + requestItem.phone"></p><p class="text-xs text-slate-500" x-text="'Requested: ' + new Date(requestItem.createdAt).toLocaleString()"></p></div>
                                                 <span class="text-xs font-bold text-amber-300">PENDING</span>
                                             </div>
                                             <div class="flex gap-2">
-                                                <button @click="decidePasswordChangeRequest(requestItem, 'approve')" class="flex-1 bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold px-3 py-2 rounded-lg">Approve</button>
-                                                <button @click="decidePasswordChangeRequest(requestItem, 'reject')" class="flex-1 bg-rose-700 hover:bg-rose-600 text-white text-xs font-bold px-3 py-2 rounded-lg">Reject</button>
+                                                <button @click="decidePasswordChangeRequest(requestItem, 'approve')" class="flex-1 bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold px-3 py-2 rounded-lg">Approved!</button>
+                                                <button @click="decidePasswordChangeRequest(requestItem, 'reject')" class="flex-1 bg-rose-700 hover:bg-rose-600 text-white text-xs font-bold px-3 py-2 rounded-lg">Reject!</button>
                                             </div>
                                         </div>
                                     </template>
@@ -4351,6 +4351,7 @@
                         if (!this.option10AccountsRefreshTimer) {
                             this.option10AccountsRefreshTimer = window.setInterval(() => {
                                 if (this.currentUser && this.currentUser.role === 'owner' && this.activeMenuOption === 10 && this.option10Authenticated) {
+                                    this.loadOption10PasswordRequests();
                                     this.loadOption10CustomerAccounts();
                                 }
                             }, 15000);
